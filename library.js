@@ -299,6 +299,9 @@ const Library = {
         <div class="row"><button class="btn" type="button" data-act="check">Check sheet</button><button class="btn primary" type="submit">Apply</button></div>
       </form>
 
+      ${kind === 'image' ? `<div class="section-title">Images · file names go in the repo’s images folder</div>
+        <div class="io-gallery">${items.map(it => `<figure><div class="ph"><img src="${esc(WhichOne.imgUrl(it.prompt))}" alt="" loading="lazy" onerror="this.parentNode.classList.add('broken')"></div>
+          <figcaption><b>${esc(it.prompt)}</b>${esc((it.data && it.data.techniques) || '')}</figcaption></figure>`).join('')}</div>` : ''}
       <div class="section-title">Items · click any cell to edit · Enter moves down</div>
       <div id="deck-grid"></div>
       <div id="modal" class="modal" hidden></div>

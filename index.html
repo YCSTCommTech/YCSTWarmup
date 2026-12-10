@@ -254,6 +254,30 @@ fieldset.field input + input { margin-top: 6px; }
 .game-card input { margin-top: 4px; accent-color: var(--accent); }
 .game-body { display: flex; flex-direction: column; gap: 3px; }
 .game-name { font-weight: 900; font-size: 1.05rem; }
+/* ---------- Which One? ---------- */
+.io-prompt { margin: 6px 0 12px; font-size: 1.3rem; }
+.io-prompt span { color: var(--accent); }
+.io-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.io-tile { position: relative; padding: 0; border: 3px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface-2);
+  aspect-ratio: 4 / 3; cursor: pointer; transition: transform .1s, border-color .15s; }
+.io-tile:not(:disabled):hover { border-color: var(--accent); transform: translateY(-1px); }
+.io-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.io-tile.right { border-color: var(--good); box-shadow: 0 0 0 3px var(--good-soft); }
+.io-tile.wrong { border-color: var(--bad); }
+.io-tile.dim { opacity: .45; }
+.io-tile.broken::after { content: 'Image not found'; position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-weight: 800; font-size: .9rem; }
+.io-tile.broken img { display: none; }
+.io-badge { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--good); color: #fff; font-weight: 900; font-size: 1.1rem; }
+.io-badge.bad { background: var(--bad); }
+.io-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.io-gallery figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.io-gallery .ph { aspect-ratio: 4 / 3; background: var(--surface-2); position: relative; }
+.io-gallery img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.io-gallery .ph.broken::after { content: 'Not found'; position: absolute; inset: 0; display: grid; place-items: center; color: var(--bad); font-weight: 800; font-size: .85rem; }
+.io-gallery .ph.broken img { display: none; }
+.io-gallery figcaption { padding: 6px 8px; font-size: .78rem; line-height: 1.3; }
+.io-gallery figcaption b { display: block; font-size: .72rem; color: var(--muted); word-break: break-all; }
 /* ---------- Word Reveal ---------- */
 .wr-clues { display: grid; gap: 8px; margin: 10px 0 6px; }
 .wr-clue { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); }
@@ -370,14 +394,15 @@ fieldset.field input + input { margin-top: 6px; }
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="logic.js?v=0.5"></script>
-<script src="decks.js?v=0.5"></script>
+<script src="decks.js?v=0.8"></script>
 <script src="zeroin.js?v=0.5"></script>
 <script src="wordreveal.js?v=0.7"></script>
-<script src="grid.js?v=0.6"></script>
-<script src="library.js?v=0.6"></script>
+<script src="whichone.js?v=0.8"></script>
+<script src="grid.js?v=0.8"></script>
+<script src="library.js?v=0.8"></script>
 <script>
 'use strict';
-const VERSION = '0.7';
+const VERSION = '0.8';
 const C = window.WARMUP_CONFIG || {};
 const CONFIGURED = /^https?:\/\//.test(C.url || '') && C.key && !/^PASTE/.test(C.key);
 const sb = CONFIGURED ? window.supabase.createClient(C.url, C.key) : null;
@@ -617,6 +642,7 @@ const Student = {
     clearTimers();
     if (st.session.game === 'zero_in' || st.session.kind === 'zero_in') return ZeroIn.student(token, st);
     if (st.session.game === 'word_reveal') return WordReveal.student(token, st);
+    if (st.session.game === 'which_one') return WhichOne.student(token, st);
     const P = this.P = {
       token, name: st.student_name, session: st.session,
       level: st.participant.current_level, c: 0, w: 0,
@@ -970,6 +996,13 @@ const Teacher = {
           </div>
           <p class="small muted">A student finishes when they reach the goal or run out of time, whichever comes first. Leave either blank to turn it off. Closing the warm-up always ends it.</p>
         </div>
+        <div id="io-opts" class="stack" ${game === 'which_one' ? '' : 'hidden'}>
+          <div class="grid2">
+            <label class="field"><span>Goal: correct answers (optional)</span><input type="number" name="io_target" min="1" max="100" placeholder="none"></label>
+            <label class="field"><span>Time limit (minutes, optional)</span><input type="number" name="io_mins" min="1" max="120" value="5"></label>
+          </div>
+          <p class="small muted">Each round names a technique and shows 4 images from the set; students tap the one that shows it. A student finishes at the goal or the time limit, or when you close it.</p>
+        </div>
         <div id="wr-opts" class="stack" ${game === 'word_reveal' ? '' : 'hidden'}>
           <div class="grid2">
             <label class="field"><span>Seconds per clue</span><input type="number" name="clue_secs" min="5" max="120" value="20"></label>
@@ -995,6 +1028,7 @@ const Teacher = {
         document.getElementById('deck-field').innerHTML = deckField(el.value);
         document.getElementById('sb-opts').hidden = el.value !== 'sentence_builder';
         document.getElementById('wr-opts').hidden = el.value !== 'word_reveal';
+        document.getElementById('io-opts').hidden = el.value !== 'which_one';
         acts.pickOneWord();
       },
       pickDeck: () => acts.pickOneWord(),
@@ -1031,9 +1065,12 @@ const Teacher = {
             }
           }
           const wrMins = wr && f.elements.wrmins.value ? Math.max(1, parseInt(f.elements.wrmins.value, 10)) : null;
+          const io = g === 'which_one';
+          const ioNum = v => (v === '' ? null : Math.max(1, parseInt(v, 10)));
           const row = await q(sb.from('sessions').insert({
             class_id: f.cls.value, unit_id: f.elements.deck.value, game: g, title: f.elements.title.value.trim() || null, live,
-            target_correct: num(f.target.value), time_limit_min: wr ? wrMins : num(f.mins.value), start_level: +f.start.value
+            target_correct: io ? ioNum(f.elements.io_target.value) : num(f.target.value),
+            time_limit_min: io ? ioNum(f.elements.io_mins.value) : wr ? wrMins : num(f.mins.value), start_level: +f.start.value
           }).select().single());
           if (openNow) { await this.openSession(row.id, row.class_id); location.hash = '#/teacher/session/' + row.id; }
           else { toast('Saved'); this.home(); }
@@ -1052,6 +1089,7 @@ const Teacher = {
 
   settingsText(s) {
     if (s.game === 'zero_in') return 'Zero In';
+    if (s.game === 'which_one') return 'Which One?' + (s.target_correct ? ' \u00B7 goal ' + s.target_correct : '') + (s.time_limit_min ? ' \u00B7 ' + s.time_limit_min + ' min' : '');
     if (s.game === 'word_reveal') return 'Word Reveal' + (s.live && s.live.one_word ? ' (one word)' : '') + (s.time_limit_min ? ' \u00B7 ' + s.time_limit_min + ' min' : '');
     const parts = [];
     if (s.target_correct) parts.push('goal ' + s.target_correct + ' correct');
@@ -1071,6 +1109,7 @@ const Teacher = {
     const s = await q(sb.from('sessions').select('*, classes(name), units(name,kind)').eq('id', id).single());
     this._zi = s.game === 'zero_in';
     this._wr = s.game === 'word_reveal';
+    this._io = s.game === 'which_one';
     if (this._zi && s.status === 'open') return ZeroIn.host(s);
     const [roster, questions] = await Promise.all([
       q(sb.from('students').select('id,name').eq('class_id', s.class_id).order('name')),
@@ -1121,7 +1160,7 @@ const Teacher = {
       const main = `<tr class="clickable" data-act="toggle" data-id="${r.st.id}">
         <td><b>${esc(r.st.name)}</b> <span class="small muted">${open ? '▴' : '▾'}</span></td>
         <td class="status ${r.status[1]}">${r.status[0]}</td>
-        <td class="num">${this._zi || this._wr ? '—' : 'L' + r.p.current_level}</td>
+        <td class="num">${this._zi || this._wr || this._io ? '—' : 'L' + r.p.current_level}</td>
         <td class="num">${r.sum.correct} / ${r.sum.total}</td>
         <td class="num">${r.sum.accuracy === null ? '—' : r.sum.accuracy + '%'}</td>
         <td class="num">${r.sum.completion === null ? '—' : r.sum.completion + '%'}</td>
@@ -1129,6 +1168,7 @@ const Teacher = {
         <td class="num small">${last}</td></tr>`;
       const detail = open ? `<tr class="detail"><td colspan="8">${r.p.attempts.length ? `<ol>${r.p.attempts.map(a => {
           const qq = qById.get(a.question_id);
+          if (this._io) return `<li><span class="${a.correct ? 'ok' : 'no'}">${a.correct ? '✓' : '✗'}</span> ${esc(a.response || '')}</li>`;
           if (this._wr) return `<li><span class="${a.correct ? 'ok' : 'no'}">${a.correct ? '✓' : '✗'}</span> ${esc(qq ? qq.prompt : '(deleted word)')}
             <span class="small muted">${a.correct ? `\u00B7 ${a.level} pt${a.level === 1 ? '' : 's'}` : '\u00B7 ran out of time'}</span></li>`;
           if (this._zi) return `<li><span class="${a.correct ? 'ok' : 'no'}">${a.correct ? '✓' : '✗'}</span> ${esc(qq ? qq.prompt : '(deleted word)')} · Round ${a.level}
@@ -1167,8 +1207,8 @@ const Teacher = {
       .sort((a, b) => b[1].miss - a[1].miss || b[1].tries - a[1].tries).slice(0, 5);
     if (!top.length) return '';
     return `<div class="section-title">Most missed</div><div class="table-wrap"><table>
-      <tr><th>${this._zi || this._wr ? 'Word' : 'Spanish'}</th><th>${this._zi || this._wr ? 'Definition' : 'English'}</th><th class="num">Missed</th></tr>
-      ${top.map(([id, t]) => { const x = qById.get(id); return `<tr><td>${esc(x.prompt)} ${this._zi || this._wr ? '' : `<span class="small muted">L${x.level}</span>`}</td><td>${esc(x.answer)}</td><td class="num">${t.miss} of ${t.tries}</td></tr>`; }).join('')}
+      <tr><th>${this._io ? 'Image' : this._zi || this._wr ? 'Word' : 'Spanish'}</th><th>${this._io ? 'Techniques' : this._zi || this._wr ? 'Definition' : 'English'}</th><th class="num">Missed</th></tr>
+      ${top.map(([id, t]) => { const x = qById.get(id); return `<tr><td>${esc(x.prompt)} ${this._zi || this._wr || this._io ? '' : `<span class="small muted">L${x.level}</span>`}</td><td>${esc(x.answer)}</td><td class="num">${t.miss} of ${t.tries}</td></tr>`; }).join('')}
     </table></div>`;
   },
 

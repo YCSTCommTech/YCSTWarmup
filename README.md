@@ -8,7 +8,7 @@ Adaptive class warm-ups. First module: Spanish sentence builder — students rea
 ## One-time setup (about 10 minutes)
 
 1. **Supabase project.** supabase.com → New project (a new one, separate from JARVIS).
-2. **Database.** SQL Editor → New query → paste all of `schema.sql` → Run. Then do the same with `update-0.2.sql`, `update-0.3.sql`, `update-0.4.sql`, `update-0.5.sql`, and `update-0.7.sql`, in that order.
+2. **Database.** SQL Editor → New query → paste all of `schema.sql` → Run. Then do the same with `update-0.2.sql`, `update-0.3.sql`, `update-0.4.sql`, `update-0.5.sql`, `update-0.7.sql`, and `update-0.8.sql`, in that order.
 3. **Teacher logins.** Authentication → Users → Add user → Create new user, once per teacher.
    - Email: `lastname@warmup.local` (or a real email). They sign in with just `lastname`.
    - Password: anything. Tick **Auto Confirm User**.
@@ -38,6 +38,7 @@ A deck is a spreadsheet: one row per item. The deck **type** sets the columns, a
 | 💡 Prompt and reveal | `prompt, reveal` | `media, constraint` | soon: How would you make it?, Quick write |
 | 🗂️ Sort into groups | `item, group` | | soon: Bucket sort |
 | 🔢 Put in order | `title, step1, step2` | `step3–8` | soon: Sequence it |
+| 🖼️ Image set | `image, techniques` | `explanation, credit` | Which One? · soon: Spot it |
 
 **Making a deck:** Library → **+ New deck** → pick a type → **Download template** (or **Copy AI prompt**, paste it into ChatGPT/Claude/Gemini with your topic) → paste the filled sheet or upload the CSV → **Check sheet** → **Save deck**. You can also start empty and add items one at a time.
 
@@ -65,6 +66,12 @@ Reverse Zero In, self-paced. Each student gets the deck in shuffled order. Clues
 - **One-word game:** everyone gets the same word (pick one or random); students who solve it wait for the class.
 - **Options:** seconds per clue, optional time limit. All checking happens on the server, so the term never reaches the device until it's solved or missed.
 
+### Which One? (Image set decks)
+Self-paced. Each round names a technique and shows 4 images; exactly one is tagged with it. Students tap that one, then see the right answer and its explanation.
+- **Images** live in this repo's `images/` folder (or use full https links). The deck's `image` column holds the file name. The deck page shows a thumbnail gallery so you can spot missing files.
+- **Tag everything** an image clearly shows, separated by `|`, spelled the same across the deck. A technique is only asked if at least 3 images *don't* have it.
+- **Options:** optional goal (correct answers) and time limit.
+
 ### Score
 - **Accuracy** = correct ÷ answered · **Goal** = correct ÷ goal (Sentence Builder) · **Points** = sum of the levels of right answers
 - **Classes → Results** shows every warm-up for a class (students × days). "Copy for spreadsheet" copies the grid.
@@ -79,6 +86,9 @@ Reverse Zero In, self-paced. Each student gets the deck in shuffled order. Clues
 - `update-0.4.sql` — deck library, folders, game per warm-up
 - `update-0.5.sql` — Word Reveal
 - `update-0.7.sql` — Word Reveal: a guess unlocks the next clue
+- `update-0.8.sql` — Image set decks + Which One?
+- `whichone.js` — Which One? student screen
+- `images/` — image files for Image set decks
 - `wordreveal.js` — Word Reveal student screen
 - `decks.js` — deck types, templates, import/export, AI prompts
 - `library.js` — Library pages

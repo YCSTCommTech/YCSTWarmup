@@ -103,6 +103,22 @@
       ],
       examples: [{ title: 'Export a video for YouTube', step: ['Finish the edit', 'Mark in and out points', 'Choose an H.264 preset', 'Set the output name and folder', 'Export', '', '', ''] }],
       aiRules: 'Each row is one process. Put the steps in the correct order, 3–8 steps, one short action each. Leave unused step columns blank.'
+    },
+    {
+      id: 'image', name: 'Image set', icon: '\uD83D\uDDBC\uFE0F',
+      blurb: 'Images tagged with the techniques they show.',
+      main: 'image', second: 'techniques',
+      cols: [
+        { key: 'image', label: 'Image', req: true, hint: 'File name in the images folder (e.g. leading-lines-01.jpg) or a full https:// link.' },
+        { key: 'techniques', label: 'Techniques', req: true, hint: 'Every technique the image clearly shows, separated by |. Spell each one the same way across the deck. Tag everything you see: an untagged technique can make a "wrong" answer actually right.' },
+        { key: 'explanation', label: 'Explanation', hint: 'Shown after answering, e.g. "The road pulls your eye to the mountain."' },
+        { key: 'credit', label: 'Credit', hint: 'Photographer or source.' }
+      ],
+      examples: [
+        { image: 'leading-lines-01.jpg', techniques: 'Leading lines | Rule of thirds', explanation: 'The road pulls your eye toward the mountain.', credit: '' },
+        { image: 'shallow-dof-01.jpg', techniques: 'Shallow depth of field', explanation: 'Only the eyes are sharp; the background melts away.', credit: '' }
+      ],
+      aiRules: 'image is a file name. techniques lists every photography/design technique clearly visible in that image, separated by " | ", using the same spelling on every row. explanation is one short sentence about how the main technique shows up.'
     }
   ];
   const TYPE = Object.fromEntries(TYPES.map(t => [t.id, t]));
@@ -114,7 +130,9 @@
     { id: 'zero_in', name: 'Zero In', deck: 'vocab', icon: '🎯',
       blurb: 'You run it from the board: pick a word, then category → subcategory → definition, revealing each round.' },
     { id: 'word_reveal', name: 'Word Reveal', deck: 'vocab', icon: '\uD83D\uDD0E',
-      blurb: 'Reverse Zero In. Clues appear on a timer while students guess the term with Wordle tiles. Self-paced.' }
+      blurb: 'Reverse Zero In. Clues appear on a timer while students guess the term with Wordle tiles. Self-paced.' },
+    { id: 'which_one', name: 'Which One?', deck: 'image', icon: '\uD83D\uDC41\uFE0F',
+      blurb: 'Names a technique and shows 4 images \u2014 students tap the one that shows it. Self-paced.' }
   ];
   const GAME = Object.fromEntries(GAMES.map(g => [g.id, g]));
   const SOON = {
@@ -123,7 +141,8 @@
     mcq: ['Quiz race', 'Adaptive quiz'],
     prompt: ['How would you make it?', 'Quick write'],
     sort: ['Bucket sort'],
-    order: ['Sequence it']
+    order: ['Sequence it'],
+    image: ['Spot it']
   };
 
   // ---------- Columns ----------
@@ -203,6 +222,7 @@
       };
     }
     const lv = parseInt(row.level, 10);
+    if (type === 'image') row = Object.assign({}, row, { tags: splitBar(row.techniques) });
     return {
       qtype: type, level: lv >= 1 && lv <= 5 ? lv : 1,
       prompt: row[t.main], answer: t.second ? row[t.second] : (row.step || []).filter(Boolean).join(' → '),
@@ -220,6 +240,7 @@
       };
     }
     const row = Object.assign({}, it.data || {});
+    delete row.tags;
     TYPE[type].cols.forEach(c => { if (c.count && !Array.isArray(row[c.key])) row[c.key] = []; if (!c.count && row[c.key] == null) row[c.key] = ''; });
     return row;
   }
@@ -338,6 +359,15 @@ ${itemsToCsv(type, items)}`;
         if (cats.size < 2) notes.push('add categories (2+ different ones) to get the category round');
         if (!rows.some(r => r.subcategory)) notes.push('add subcategories to get the "more specific" round');
         return { game: g, ok: true, note: notes.length ? 'Plays with fewer rounds — ' + notes.join('; ') + '.' : '' };
+      }
+      if (g.id === 'which_one') {
+        const n = items.length;
+        if (n < 4) return { game: g, ok: false, note: 'Add at least 4 images.' };
+        const count = {};
+        items.forEach(it => new Set(splitBar((it.data || {}).techniques).map(t => t.toLowerCase())).forEach(t => { count[t] = (count[t] || 0) + 1; }));
+        const askable = Object.keys(count).filter(t => n - count[t] >= 3);
+        if (!askable.length) return { game: g, ok: false, note: 'Every technique is on too many images \u2014 each needs at least 3 images without it.' };
+        return { game: g, ok: true, note: `${askable.length} technique${askable.length === 1 ? '' : 's'} can be asked.` };
       }
       if (g.id === 'word_reveal') {
         if (!items.length) return { game: g, ok: false, note: 'Add at least one term.' };
