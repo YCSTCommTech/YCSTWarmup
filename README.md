@@ -88,7 +88,8 @@ Self-paced. Each round names a technique and shows 4 images; exactly one is tagg
 - `update-0.7.sql` — Word Reveal: a guess unlocks the next clue
 - `update-0.8.sql` — Image set decks + Which One?
 - `whichone.js` — Which One? student screen
-- `images/` — image files for Image set decks
+- `images/` — image files for Image set decks (original Pexels file names kept for credit)
+- `image-sample.csv` — Image set sample (5 Pexels photos, credited)
 - `wordreveal.js` — Word Reveal student screen
 - `decks.js` — deck types, templates, import/export, AI prompts
 - `library.js` — Library pages
