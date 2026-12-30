@@ -254,6 +254,61 @@ fieldset.field input + input { margin-top: 6px; }
 .game-card input { margin-top: 4px; accent-color: var(--accent); }
 .game-body { display: flex; flex-direction: column; gap: 3px; }
 .game-name { font-weight: 900; font-size: 1.05rem; }
+/* ---------- Outrun the Sandworm ---------- */
+.or-wrap { background: #1a1030; color: #fff; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
+.or-wrap:fullscreen { border-radius: 0; height: 100vh; }
+.or-wrap:fullscreen .or-stage { flex: 1; height: auto; }
+.or-hud { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 10px 16px; background: #120a24; font-weight: 800; }
+.or-meter { display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: .95rem; }
+.or-meter span { text-transform: uppercase; letter-spacing: .06em; font-size: .72rem; color: #c9b8ff; }
+.or-meter.grow { flex: 1 1 260px; }
+.or-track { position: relative; flex: 1; height: 14px; border-radius: 99px; background: #3a2a5a; border: 2px solid #fff3; min-width: 120px; }
+.or-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #36e3c4, #b7ff8a); transition: width .6s cubic-bezier(.2,1.3,.4,1); }
+.or-flag { position: absolute; right: -6px; top: -10px; font-size: 1.1rem; }
+.or-pips { display: flex; gap: 4px; }
+.or-pips i { width: 14px; height: 18px; border-radius: 4px; background: #3a2a5a; }
+.or-pips i.on { background: #36e3c4; }
+.or-pips i.on.danger { background: #ff5a4a; animation: orPulse .6s infinite alternate; }
+@keyframes orPulse { to { opacity: .45; } }
+.or-tray { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+.or-chip { border: 2px solid #ffd65c; background: #3a2a10; color: #ffe9a8; border-radius: 99px; padding: 6px 12px; font-weight: 900; font-size: .85rem; min-height: 36px; }
+.or-chip:hover { background: #5a4214; }
+.or-active { padding: 6px 12px; border-radius: 99px; background: #0f4a5a; color: #9ff3ff; font-size: .85rem; }
+.or-hint { color: #c9b8ff; font-size: .8rem; font-weight: 700; }
+.or-stage { position: relative; height: clamp(220px, 42vh, 480px); }
+.or-stage canvas { width: 100%; height: 100%; display: block; }
+.or-overlay { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; padding: 16px; }
+.or-overlay:empty { display: none; }
+.or-card { pointer-events: auto; background: rgba(18,10,36,.88); border: 2px solid #ffffff2a; border-radius: 18px; padding: 22px 26px; max-width: 640px; text-align: center; backdrop-filter: blur(4px); }
+.or-card h2 { font-size: clamp(1.4rem, 3.2vw, 2.4rem); margin-bottom: 8px; }
+.or-card p { margin: 6px 0 12px; color: #e8ddff; }
+.or-card.win h2 { color: #b7ff8a; } .or-card.lose h2 { color: #ffb08a; }
+.or-upgrades { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 10px 0; }
+.or-up { display: flex; flex-direction: column; gap: 4px; align-items: center; padding: 14px; border-radius: 14px; border: 2px solid #ffd65c; background: #2a1e10; color: #fff; }
+.or-up:hover { background: #4a3414; transform: translateY(-2px); }
+.or-up span { font-size: 2rem; } .or-up small { color: #ffe9a8; font-weight: 600; }
+.or-panel { padding: 14px 16px 18px; background: #1a1030; }
+.or-panel:empty { display: none; }
+.or-who { display: flex; align-items: baseline; gap: 10px; font-size: 1.05rem; margin-bottom: 6px; }
+.or-who span { color: #c9b8ff; font-weight: 700; } .or-who b { font-size: 1.5rem; color: #ffd65c; }
+.or-who .link { color: #9ff3ff; font-size: .9rem; }
+.or-q { font-size: clamp(1.2rem, 2.6vw, 2rem); font-weight: 900; line-height: 1.25; margin: 4px 0 12px; }
+.or-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 640px) { .or-choices { grid-template-columns: 1fr; } }
+.or-choice { display: flex; gap: 10px; align-items: center; text-align: left; padding: 12px 14px; border-radius: 12px; border: 2px solid #4a3a6a; background: #2a1e44; color: #fff; font-size: clamp(.95rem, 1.7vw, 1.25rem); font-weight: 800; min-height: 56px; }
+.or-choice:not(:disabled):hover { border-color: #36e3c4; }
+.or-choice .k { flex: none; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: #4a3a6a; font-size: .9rem; }
+.or-choice.right { border-color: #6dff9a; background: #164a2c; } .or-choice.right .k { background: #2e9e5a; }
+.or-choice.wrong { border-color: #ff6a5a; background: #4a1a1a; }
+.or-choice.dim { opacity: .45; }
+.or-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+.or-actions .btn { flex: 1 1 200px; }
+.or-right { background: #1f8f55; color: #fff; border-color: #1f8f55; }
+.or-wrong { background: #b23a2e; color: #fff; border-color: #b23a2e; }
+.or-actions kbd { font-size: .75em; opacity: .7; margin-left: 6px; }
+.or-result { flex: 2 1 260px; font-size: 1.3rem; font-weight: 900; }
+.or-result.right { color: #8affb0; } .or-result.wrong { color: #ffb08a; }
+.or-result span { display: block; font-size: .95rem; font-weight: 700; color: #e8ddff; margin-top: 2px; }
 /* ---------- Which One? ---------- */
 .io-prompt { margin: 6px 0 12px; font-size: 1.3rem; }
 .io-prompt span { color: var(--accent); }
@@ -398,11 +453,12 @@ fieldset.field input + input { margin-top: 6px; }
 <script src="zeroin.js?v=0.5"></script>
 <script src="wordreveal.js?v=0.7"></script>
 <script src="whichone.js?v=0.8"></script>
+<script src="outrun.js?v=0.9"></script>
 <script src="grid.js?v=0.8"></script>
 <script src="library.js?v=0.8"></script>
 <script>
 'use strict';
-const VERSION = '0.8';
+const VERSION = '0.9';
 const C = window.WARMUP_CONFIG || {};
 const CONFIGURED = /^https?:\/\//.test(C.url || '') && C.key && !/^PASTE/.test(C.key);
 const sb = CONFIGURED ? window.supabase.createClient(C.url, C.key) : null;
@@ -643,6 +699,8 @@ const Student = {
     if (st.session.game === 'zero_in' || st.session.kind === 'zero_in') return ZeroIn.student(token, st);
     if (st.session.game === 'word_reveal') return WordReveal.student(token, st);
     if (st.session.game === 'which_one') return WhichOne.student(token, st);
+    if (st.session.game === 'outrun') return render(`<div class="wrap center"><div class="big-emoji">\uD83D\uDE81</div><h1>Eyes on the board</h1>
+      <p class="muted">Today\u2019s game is played on the big screen. Your teacher will call on you.</p></div>`);
     const P = this.P = {
       token, name: st.student_name, session: st.session,
       level: st.participant.current_level, c: 0, w: 0,
@@ -960,23 +1018,24 @@ const Teacher = {
       </div>
       ${s.status === 'ready' ? `<button class="btn primary" data-act="open" data-id="${s.id}" data-class="${s.class_id}">Open now</button>
           <button class="btn danger" data-act="del" data-id="${s.id}">Delete</button>` : ''}
-      ${s.status === 'open' ? `<a class="btn primary" href="#/teacher/session/${s.id}" style="text-decoration:none">${s.game === 'zero_in' ? 'Go to game' : 'Live view'}</a>` : ''}
+      ${s.status === 'open' ? `<a class="btn primary" href="#/teacher/session/${s.id}" style="text-decoration:none">${s.game === 'zero_in' || s.game === 'outrun' ? 'Go to game' : 'Live view'}</a>` : ''}
       ${s.status === 'closed' ? `<a class="btn" href="#/teacher/session/${s.id}" style="text-decoration:none">Results</a>` : ''}
     </div>`;
     const pref = store.get('run') || {};
     const game = DECKS.GAME[pref.game] ? pref.game : DECKS.GAMES[0].id;
     const today = new Date().toLocaleDateString([], { month: 'short', day: 'numeric' });
     const deckOptions = g => {
-      const kind = DECKS.GAME[g].deck;
-      const ok = decks.filter(d => d.kind === kind && Library.playsFor(kind, d.questions?.[0]?.count ?? 0).length);
+      const kinds = DECKS.gameDecks(DECKS.GAME[g]);
+      const ok = decks.filter(d => kinds.includes(d.kind) && Library.playsFor(d.kind, d.questions?.[0]?.count ?? 0).some(n => n === DECKS.GAME[g].name));
       const folders = [...new Set(ok.map(d => d.folder || ''))].sort((a, b) => (a === '') - (b === '') || a.localeCompare(b));
       return { count: ok.length, html: folders.map(f => `<optgroup label="${esc(f || 'No folder')}">${ok.filter(d => (d.folder || '') === f)
         .map(d => `<option value="${d.id}" ${d.id === pref.deck ? 'selected' : ''}>${esc(d.name)} (${d.questions?.[0]?.count ?? 0})${d.teacher_id === this.user.id ? '' : ' — by ' + esc(this.byline(d.teacher_id))}</option>`).join('')}</optgroup>`).join('') };
     };
     const deckField = g => {
-      const o = deckOptions(g), t = DECKS.TYPE[DECKS.GAME[g].deck];
-      return o.count ? `<label class="field"><span>Deck <span class="small muted">(${t.icon} ${esc(t.name)} decks)</span></span><select name="deck" data-change="pickDeck">${o.html}</select></label>`
-        : `<div class="notice">No ${esc(t.name)} decks yet. <a href="#/teacher/new/${t.id}">Make one in the Library</a>.</div>`;
+      const o = deckOptions(g), ts = DECKS.gameDecks(DECKS.GAME[g]).map(k => DECKS.TYPE[k]), t = ts[0];
+      const names = ts.map(x => `${x.icon} ${esc(x.name)}`).join(' or ');
+      return o.count ? `<label class="field"><span>Deck <span class="small muted">(${names} decks)</span></span><select name="deck" data-change="pickDeck">${o.html}</select></label>`
+        : `<div class="notice">No ${ts.map(x => esc(x.name)).join(' or ')} decks yet. <a href="#/teacher/new/${t.id}">Make one in the Library</a>.</div>`;
     };
     this.shell('', `
       <h1>Run a warm-up</h1>
@@ -985,7 +1044,7 @@ const Teacher = {
         <div class="field"><span class="flabel">Game</span>
           <div class="game-grid">${DECKS.GAMES.map(g => `<label class="game-card"><input type="radio" name="game" value="${g.id}" ${g.id === game ? 'checked' : ''} data-change="pickGame">
             <span class="game-body"><span class="game-name">${g.icon} ${esc(g.name)}</span><span class="small muted">${esc(g.blurb)}</span>
-            <span class="small">Plays ${DECKS.TYPE[g.deck].icon} ${esc(DECKS.TYPE[g.deck].name)} decks</span></span></label>`).join('')}</div>
+            <span class="small">Plays ${DECKS.gameDecks(g).map(k => DECKS.TYPE[k].icon + ' ' + esc(DECKS.TYPE[k].name)).join(' or ')} decks</span></span></label>`).join('')}</div>
         </div>
         <div id="deck-field">${deckField(game)}</div>
         <div id="sb-opts" class="stack" ${game === 'sentence_builder' ? '' : 'hidden'}>
@@ -995,6 +1054,13 @@ const Teacher = {
             <label class="field"><span>Starting level</span><select name="start">${[1, 2, 3, 4, 5].map(n => `<option ${n === 2 ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
           </div>
           <p class="small muted">A student finishes when they reach the goal or run out of time, whichever comes first. Leave either blank to turn it off. Closing the warm-up always ends it.</p>
+        </div>
+        <div id="or-opts" class="stack" ${game === 'outrun' ? '' : 'hidden'}>
+          <div class="grid2">
+            <label class="field"><span>Correct answers to escape</span><input type="number" name="or_goal" min="3" max="60" value="15"></label>
+          </div>
+          <label class="radio"><input type="checkbox" name="or_roster" checked> Call on students from the class roster (shuffled; skip or mark absent as you go)</label>
+          <p class="small muted">Runs on your screen. Students don\u2019t need devices; nothing is saved to results.</p>
         </div>
         <div id="io-opts" class="stack" ${game === 'which_one' ? '' : 'hidden'}>
           <div class="grid2">
@@ -1029,6 +1095,7 @@ const Teacher = {
         document.getElementById('sb-opts').hidden = el.value !== 'sentence_builder';
         document.getElementById('wr-opts').hidden = el.value !== 'word_reveal';
         document.getElementById('io-opts').hidden = el.value !== 'which_one';
+        document.getElementById('or-opts').hidden = el.value !== 'outrun';
         acts.pickOneWord();
       },
       pickDeck: () => acts.pickOneWord(),
@@ -1066,6 +1133,7 @@ const Teacher = {
           }
           const wrMins = wr && f.elements.wrmins.value ? Math.max(1, parseInt(f.elements.wrmins.value, 10)) : null;
           const io = g === 'which_one';
+          if (g === 'outrun') live = { goal: Math.max(3, parseInt(f.elements.or_goal.value, 10) || 15), roster: f.elements.or_roster.checked };
           const ioNum = v => (v === '' ? null : Math.max(1, parseInt(v, 10)));
           const row = await q(sb.from('sessions').insert({
             class_id: f.cls.value, unit_id: f.elements.deck.value, game: g, title: f.elements.title.value.trim() || null, live,
@@ -1089,6 +1157,7 @@ const Teacher = {
 
   settingsText(s) {
     if (s.game === 'zero_in') return 'Zero In';
+    if (s.game === 'outrun') return 'Outrun the Sandworm' + (s.live && s.live.goal ? ' \u00B7 ' + s.live.goal + ' to escape' : '');
     if (s.game === 'which_one') return 'Which One?' + (s.target_correct ? ' \u00B7 goal ' + s.target_correct : '') + (s.time_limit_min ? ' \u00B7 ' + s.time_limit_min + ' min' : '');
     if (s.game === 'word_reveal') return 'Word Reveal' + (s.live && s.live.one_word ? ' (one word)' : '') + (s.time_limit_min ? ' \u00B7 ' + s.time_limit_min + ' min' : '');
     const parts = [];
@@ -1110,6 +1179,7 @@ const Teacher = {
     this._zi = s.game === 'zero_in';
     this._wr = s.game === 'word_reveal';
     this._io = s.game === 'which_one';
+    if (s.game === 'outrun' && s.status !== 'closed') return Outrun.host(s);
     if (this._zi && s.status === 'open') return ZeroIn.host(s);
     const [roster, questions] = await Promise.all([
       q(sb.from('students').select('id,name').eq('class_id', s.class_id).order('name')),

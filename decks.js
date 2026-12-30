@@ -132,13 +132,17 @@
     { id: 'word_reveal', name: 'Word Reveal', deck: 'vocab', icon: '\uD83D\uDD0E',
       blurb: 'Reverse Zero In. Clues appear on a timer while students guess the term with Wordle tiles. Self-paced.' },
     { id: 'which_one', name: 'Which One?', deck: 'image', icon: '\uD83D\uDC41\uFE0F',
-      blurb: 'Names a technique and shows 4 images \u2014 students tap the one that shows it. Self-paced.' }
+      blurb: 'Names a technique and shows 4 images \u2014 students tap the one that shows it. Self-paced.' },
+    { id: 'outrun', name: 'Outrun the Sandworm', deck: 'mcq', decks: ['mcq', 'vocab'], icon: '\uD83D\uDE81',
+      blurb: 'Whole class, on the board. Call on students one at a time: right answers fly the helicopter to safety, misses let the sandworm close in.' }
   ];
   const GAME = Object.fromEntries(GAMES.map(g => [g.id, g]));
+  // Deck types a game can play (most games play exactly one).
+  const gameDecks = g => (g && (g.decks || [g.deck])) || [];
   const SOON = {
     vocab: ['Flashcards', 'Matching'],
     sentence: ['Reverse builder', 'Listen and type'],
-    mcq: ['Quiz race', 'Adaptive quiz'],
+    mcq: ['Adaptive quiz'],
     prompt: ['How would you make it?', 'Quick write'],
     sort: ['Bucket sort'],
     order: ['Sequence it'],
@@ -345,7 +349,11 @@ ${itemsToCsv(type, items)}`;
   // ---------- Which games a deck can play ----------
   // Returns [{game, ok, note}] for games that play this deck type.
   function playable(type, items) {
-    return GAMES.filter(g => g.deck === type).map(g => {
+    return GAMES.filter(g => gameDecks(g).includes(type)).map(g => {
+      if (g.id === 'outrun') {
+        const need = type === 'vocab' ? 2 : 1;
+        return items.length >= need ? { game: g, ok: true, note: '' } : { game: g, ok: false, note: `Add at least ${need} ${type === 'vocab' ? 'terms' : 'questions'}.` };
+      }
       if (g.id === 'sentence_builder') {
         if (!items.length) return { game: g, ok: false, note: 'Add at least one sentence.' };
         const n = [0, 0, 0, 0, 0]; items.forEach(x => n[(x.level || 1) - 1]++);
@@ -412,7 +420,7 @@ ${itemsToCsv(type, items)}`;
     return plan;
   }
 
-  const api = { TYPES, TYPE, GAMES, GAME, SOON, headers, mapHeader, detectType, importText, rowToItem, itemToRow,
+  const api = { TYPES, TYPE, GAMES, GAME, gameDecks, SOON, headers, mapHeader, detectType, importText, rowToItem, itemToRow,
     checkRow, itemsToCsv, templateCsv, aiPromptNew, aiPromptFill, playable, zeroInPlan, splitSlash, normHead };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.DECKS = api;

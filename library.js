@@ -34,7 +34,7 @@ const Library = {
 
   // Quick "plays" list from item counts (the deck page does the full check).
   playsFor(kind, n) {
-    const games = DECKS.GAMES.filter(g => g.deck === kind && (g.id === 'zero_in' ? n >= 2 : n >= 1));
+    const games = DECKS.GAMES.filter(g => DECKS.gameDecks(g).includes(kind) && (g.id === 'zero_in' || (g.id === 'outrun' && kind === 'vocab') ? n >= 2 : n >= 1));
     return games.map(g => g.name);
   },
 
@@ -138,7 +138,7 @@ const Library = {
         <h1>What kind of deck?</h1>
         <p class="muted">Pick the shape of your content. Games that work the same way share a deck type, so one deck can feed several games.</p>
         <div class="type-grid">${DECKS.TYPES.map(x => {
-          const games = DECKS.GAMES.filter(g => g.deck === x.id).map(g => g.name);
+          const games = DECKS.GAMES.filter(g => DECKS.gameDecks(g).includes(x.id)).map(g => g.name);
           const req = x.cols.filter(c => c.req || c.min).map(c => c.label.toLowerCase());
           return `<a class="type-card" href="#/teacher/new/${x.id}">
             <div class="type-icon">${x.icon}</div>

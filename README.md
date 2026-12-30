@@ -32,9 +32,9 @@ A deck is a spreadsheet: one row per item. The deck **type** sets the columns, a
 
 | Type | Required columns | Optional columns | Games |
 |---|---|---|---|
-| 📖 Vocabulary | `term, definition` | `category, subcategory, wrong_def1–3, sentence, image` | Zero In, Word Reveal · soon: Flashcards, Matching |
+| 📖 Vocabulary | `term, definition` | `category, subcategory, wrong_def1–3, sentence, image` | Zero In, Word Reveal, Outrun the Sandworm · soon: Flashcards, Matching |
 | 🗣️ Sentence pairs | `level, sentence, translation` | `also_accept, decoys, word_tips, notes` | Sentence Builder · soon: Reverse builder, Listen and type |
-| ☑️ Multiple choice | `question, correct, wrong1` | `wrong2–3, image, explanation, level` | soon: Quiz race, Adaptive quiz |
+| ☑️ Multiple choice | `question, correct, wrong1` | `wrong2–3, image, explanation, level` | Outrun the Sandworm · soon: Adaptive quiz |
 | 💡 Prompt and reveal | `prompt, reveal` | `media, constraint` | soon: How would you make it?, Quick write |
 | 🗂️ Sort into groups | `item, group` | | soon: Bucket sort |
 | 🔢 Put in order | `title, step1, step2` | `step3–8` | soon: Sequence it |
@@ -66,6 +66,14 @@ Reverse Zero In, self-paced. Each student gets the deck in shuffled order. Clues
 - **One-word game:** everyone gets the same word (pick one or random); students who solve it wait for the class.
 - **Options:** seconds per clue, optional time limit. All checking happens on the server, so the term never reaches the device until it's solved or missed.
 
+### Outrun the Sandworm (Multiple choice or Vocabulary decks)
+Whole class, on the board, no student devices. A futuristic helicopter flees a sandworm across the desert.
+- Call on the student shown (shuffled from the class roster; **Skip** or **Absent** as you go), then click the answer they gave or **Correct / Incorrect**.
+- **Right:** +1 distance toward the safe zone and +1 lead on the worm. **Wrong:** the worm lunges and the lead drops. Lead hits 0 = caught; reach the goal = escaped.
+- **3 in a row** earns an upgrade the class picks: Deflector Shield (blocks the next miss), Afterburner (+2 distance), Sonic Decoy (+2 lead). They wait in the tray until you use them.
+- Keys: 1–4 answer · C / X correct / incorrect · N or Space next · S skip · U undo. Full screen button for the projector. Nothing is saved to results.
+- Vocabulary decks become "What does ___ mean?" with the definition and near-miss definitions.
+
 ### Which One? (Image set decks)
 Self-paced. Each round names a technique and shows 4 images; exactly one is tagged with it. Students tap that one, then see the right answer and its explanation.
 - **Images** live in this repo's `images/` folder (or use full https links). The deck's `image` column holds the file name. The deck page shows a thumbnail gallery so you can spot missing files.
@@ -88,6 +96,7 @@ Self-paced. Each round names a technique and shows 4 images; exactly one is tagg
 - `update-0.7.sql` — Word Reveal: a guess unlocks the next clue
 - `update-0.8.sql` — Image set decks + Which One?
 - `whichone.js` — Which One? student screen
+- `outrun.js` — Outrun the Sandworm (teacher screen + canvas scene)
 - `images/` — image files for Image set decks (original Pexels file names kept for credit)
 - `image-sample.csv` — Image set sample (5 Pexels photos, credited)
 - `wordreveal.js` — Word Reveal student screen
